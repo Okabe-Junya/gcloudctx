@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/Okabe-Junya/gcloudctx/internal/output"
@@ -42,33 +43,31 @@ func init() {
 }
 
 func runUse(cmd *cobra.Command, args []string) error {
-	// Handle unset flag
 	if useUnsetFlag {
 		return unsetLocalConfig()
 	}
 
-	// If no arguments, show current local config
 	if len(args) == 0 {
 		return showLocalConfig()
 	}
 
 	configName := args[0]
 
-	// Validate configuration name
 	if err := gcloud.ValidateConfigurationName(configName); err != nil {
 		output.PrintError(err.Error(), !noColorFlag)
+
 		return err
 	}
 
-	// Check if configuration exists
 	if !gcloud.ConfigurationExists(configName) {
 		output.PrintError(fmt.Sprintf("configuration %q does not exist", configName), !noColorFlag)
-		return fmt.Errorf("configuration not found")
+
+		return errors.New("configuration not found")
 	}
 
-	// Write local config
 	if err := local.WriteLocalConfigCurrent(configName); err != nil {
 		output.PrintError(err.Error(), !noColorFlag)
+
 		return err
 	}
 
@@ -76,9 +75,9 @@ func runUse(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		path = local.ConfigFileName
 	}
+
 	output.PrintSuccess(fmt.Sprintf("set local configuration to %q (saved to %s)", configName, path), !noColorFlag)
 
-	// Switch if requested
 	if useSwitchFlag {
 		return switchConfiguration(configName)
 	}
@@ -90,25 +89,30 @@ func showLocalConfig() error {
 	configName, dir, err := local.FindLocalConfig()
 	if err != nil {
 		output.PrintError("no local configuration found in current directory or parent directories", !noColorFlag)
+
 		return err
 	}
 
 	fmt.Printf("Local configuration: %s\n", configName)
 	fmt.Printf("Found in: %s\n", dir)
+
 	return nil
 }
 
 func unsetLocalConfig() error {
 	if !local.ConfigExists() {
 		output.PrintError("no .gcloudctx file in current directory", !noColorFlag)
-		return fmt.Errorf("no local config")
+
+		return errors.New("no local config")
 	}
 
 	if err := local.RemoveLocalConfigCurrent(); err != nil {
 		output.PrintError(err.Error(), !noColorFlag)
+
 		return err
 	}
 
 	output.PrintSuccess("removed .gcloudctx file from current directory", !noColorFlag)
+
 	return nil
 }

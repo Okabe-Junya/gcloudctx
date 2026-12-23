@@ -52,7 +52,6 @@ func TestBuildVersionString(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Save and restore package-level vars
 			origVersion, origCommit, origDate := Version, Commit, Date
 			defer func() { Version, Commit, Date = origVersion, origCommit, origDate }()
 
@@ -69,7 +68,6 @@ func TestBuildVersionString(t *testing.T) {
 }
 
 func TestRootCommandStructure(t *testing.T) {
-	// Verify the root command has expected subcommands
 	expectedSubcommands := []string{
 		"create", "delete", "rename", "clone",
 		"use", "auto", "export", "import",
@@ -77,6 +75,7 @@ func TestRootCommandStructure(t *testing.T) {
 	}
 
 	subcommands := rootCmd.Commands()
+
 	subcommandNames := make(map[string]bool)
 	for _, cmd := range subcommands {
 		subcommandNames[cmd.Name()] = true
@@ -109,8 +108,10 @@ func TestRootCommandFlags(t *testing.T) {
 			flag := rootCmd.Flags().Lookup(f.name)
 			if flag == nil {
 				t.Errorf("expected flag %q not found", f.name)
+
 				return
 			}
+
 			if f.shorthand != "" && flag.Shorthand != f.shorthand {
 				t.Errorf("flag %q shorthand = %q, want %q", f.name, flag.Shorthand, f.shorthand)
 			}
@@ -119,8 +120,6 @@ func TestRootCommandFlags(t *testing.T) {
 }
 
 func TestRootCommandAcceptsMaxOneArg(t *testing.T) {
-	// rootCmd.Args is cobra.MaximumNArgs(1)
-	// Validate by checking that 2 args fails
 	cmd := rootCmd
 	cmd.SetArgs([]string{"arg1", "arg2"})
 
@@ -128,6 +127,7 @@ func TestRootCommandAcceptsMaxOneArg(t *testing.T) {
 	if err == nil {
 		t.Error("expected error with 2 args, got nil")
 	}
+
 	if !strings.Contains(err.Error(), "accepts at most 1 arg") {
 		t.Errorf("unexpected error message: %v", err)
 	}
@@ -140,8 +140,10 @@ func TestPreviewCommandIsHidden(t *testing.T) {
 			if !cmd.Hidden {
 				t.Error("preview command should be hidden")
 			}
+
 			return
 		}
 	}
+
 	t.Error("preview command not found")
 }
